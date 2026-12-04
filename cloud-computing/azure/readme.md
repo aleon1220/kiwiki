@@ -50,7 +50,7 @@ Insufficient privileges to complete the operation
 
 ### Resource group management
 
-### List all resource groups located in the West US region
+* List all resource groups located in the West US region
 
 ```bash
 az group list --query "[?location=='westus']"
@@ -77,6 +77,12 @@ az account show -o json
 ```
 
 ## Azure Portal [Home * Microsoft Azure](https://portal.azure.com/#home)
+
+## Azure DevOps (ADO)
+
+* [Azure DevOps (ADO) Overview & CLI](./ado/readme.md)
+* [Azure DevOps (ADO) Pipelines & Reusable YAML Snippets](./ado/pipelines.md)
+* Official Reference: [Get started with Azure DevOps documentation (Latest)](https://learn.microsoft.com/en-us/azure/devops/get-started/?view=azure-devops)
 
 ## Azure Kubernetes AKS
 
@@ -153,7 +159,7 @@ az vm list-skus --resource-type availabilitySets --query '[?name==`Aligned`].{Lo
 
 ## Azure Networking
 
-### List the current network security group rules
+* List the current network security group rules
 
 ```bash
 az network nsg list \
@@ -162,7 +168,7 @@ az network nsg list \
   --output tsv
 ```
 
-### list the rules associated with a given NSG
+* list the rules associated with a given NSG
 
 ```bash
 az network nsg rule list \
@@ -170,7 +176,7 @@ az network nsg rule list \
   --nsg-name my-vmNSG
 ```
 
-### Retrieve NSG name, priority, affected ports, and access (Allow or Deny)
+* Retrieve NSG name, priority, affected ports, and access (Allow or Deny)
 
 ```bash
 az network nsg rule list \
