@@ -1,56 +1,156 @@
 # Git
 
-System to manage and store source code. Keeps track of changes to files. Text files only
-refer to [git official manual](https://git-scm.com/docs/user-manual)
+System to manage and store source code. Keeps track of changes to files. Text files only.
 
-## Git Administration/Operation
+> **todo:validate:** Verify whether to keep "Text files only" as-is or clarify that Git can also track binary files (though diffs and merges work best on text files).
 
-### Git Global Settings
+* **Official Documentation:** [Git Official Manual](https://git-scm.com/docs/user-manual)
+* **Git Credential Manager Guide:** [Git Credential Manager (`git-credential-manager`) Full Guide](./git-credential-manager.md)
+* **GitHub CLI Guide:** [GitHub CLI (`gh`) Full Guide & `/projects` Use Cases](./github-cli.md)
 
-* Get general git repo info
+---
+
+## 1. Configuration, Help & Local Discovery
+
+### Global & Repository Configuration
+
+* Get general Git repository configuration info
 
 ```bash
 git config --list
 ```
 
-* Get global config info
+* Get global configuration info
 
 ```bash
 git config --global --list
 ```
 
-* do basic config setup
-
-will apply to all repositories
+* Set up basic global identity configuration (applies to all repositories)
 
 ```bash
 git config --global user.email "you@example.com"
 git config --global user.name "Your Name"
 ```
 
-* set CLI editor
-
-use nano  for simplicity compared to `vim`
+* Set the default CLI editor (uses `nano` for simplicity compared to `vim`)
 
 ```bash
 git config --global core.editor "nano"
 ```
 
-## git Default Flow
+* Automatically prune remote-tracking branches that were deleted (merged) on the remote
 
-* usual add, commit, push
+> Tested on Bitbucket.
+
+```bash
+git config fetch.prune true
+```
+
+### Help & Local Repository Inspection
+
+* Get help with any Git command
+
+```bash
+git $COMMAND --help
+
+git init --help
+```
+
+* Check the disk size and object counts of the current repository
+
+```bash
+git count-objects -vH
+```
+
+* Find local Git repositories
+
+```bash
+sudo find -name HEAD -execdir test -e refs -a -e objects -a -e config \; -printf %h\\n
+```
+
+> **todo:validate:** Verify this `find` command across platforms: it omits a starting path before `-name` (GNU `find` defaults to `.`, whereas BSD/macOS fails), uses `sudo` (usually unnecessary for user-owned repos), and leaves `%h\\n` unquoted.
+
+---
+
+## 2. Cloning & Remote Management
+
+### Cloning Repositories
+
+* Clone a repository using a specific private SSH key
+
+```bash
+EXTRA_PRIVATE_KEY_PATH="/home/user/.ssh/id_rsa_example"
+GIT_REPO_URL="git@github.com:Organization/org-repo-name.git"
+
+git clone -c core.sshCommand="/usr/bin/ssh -i $EXTRA_PRIVATE_KEY_PATH" $GIT_REPO_URL
+```
+
+* Clone a Git repository with a fine-grained Personal Access Token (PAT) — set variables
+
+```bash
+YOUR_GITHUB_USERNAME="username"
+YOUR_TOKEN="github_pat_key"
+REPO_URI="github-org/github-repo-name.git"
+```
+
+* Clone the repository into the current directory using the token variables
+
+```bash
+git clone "https://$YOUR_GITHUB_USERNAME:$YOUR_PAT@github.com/$REPO_URI" .
+```
+
+> **todo:validate:** Variable name mismatch: the setup step defines `YOUR_TOKEN`, while the `git clone` command references `$YOUR_PAT` (which will be empty unless renamed to match). Also note that embedding a token in the clone URL saves it in plaintext inside `.git/config`.
+
+### Inspecting & Updating Remotes
+
+* Get detailed info about configured remote servers
+
+```bash
+git remote --verbose
+```
+
+* Get extra info about the `origin` remote
+
+```bash
+git remote show origin
+```
+
+* Change a remote URL (for example, after renaming your repository)
+
+```bash
+git remote set-url REMOTE $NEWURL
+```
+
+* Set a GitHub remote URL on `origin`
+
+```bash
+git remote set-url origin github.com/myusername/my-repo
+```
+
+> **todo:validate:** Missing protocol prefix (`https://` or `git@github.com:`). Without a scheme, Git treats `github.com/myusername/my-repo` as a local filesystem path instead of a remote repository URL.
+
+---
+
+## 3. Daily Workflow, Staging & Branching
+
+### Staging, Committing & Syncing
+
+* Run the usual add, commit, and push flow
 
 ```bash
 git add . ; git commit ; git push
 ```
 
-* Force-switches to branch, discarding changes
+* Stage small patches (hunks) interactively for a commit
 
 ```bash
-git checkout main --force
+git add -p
 ```
 
-* fetch from remote and then merge to develop
+> **Tip:** Use `@` as a shorthand instead of `HEAD`.
+
+* Fetch from the remote and merge `origin/develop`
 
 ```bash
 git fetch
@@ -63,55 +163,103 @@ git merge origin/develop
 git push origin :my-feature
 ```
 
-* use `@` instead of `HEAD`
+> **todo:validate:** A leading colon (`:my-feature`) **deletes** the remote branch `my-feature` rather than pushing changes to it. To push changes, use `git push origin my-feature` (or `git push -u origin my-feature`).
 
-* Delete Remote Branches
+### Branch Navigation, Creation & Cleanup
+
+* List the fetched branches for a repository
+
+```bash
+git branch
+```
+
+> **todo:validate:** Plain `git branch` only lists local branches, not fetched remote-tracking branches. Use `git branch -r` (remote) or `git branch -a` (all) to view fetched branches.
+
+* List all remote-tracking branches
+
+```bash
+git branch --remotes
+```
+
+* List active heads directly on the remote `origin`
+
+```bash
+git ls-remote --heads origin
+```
+
+* Create and check out a local branch for testing
+
+```bash
+git checkout -b feature/ID01-functionality
+```
+
+* Switch back to the previous branch
+
+```bash
+git checkout -
+```
+
+* Force-switch to a branch, discarding local uncommitted changes
+
+```bash
+git checkout main --force
+```
+
+* Delete a remote branch
 
 ```bash
 git push REMOTE -d BRANCH
 ```
 
-* Delete remote branch (short form `:`)
+* Delete a remote branch using the short form (`:`)
 
 ```bash
 git push REMOTE :BRANCH
 ```
 
-* Remove remote branches that were deleted (merged)
+### Worktrees (Working with Two Branches Simultaneously)
 
-> tested on BitBucket
-
-```bash
-git config fetch.prune true 
-```
-
-* Change remote URL if you change your repository’s name
+* Create a linked working tree (another directory associated with the same repository) called `my-other-awesome-feature`, one level above your current working directory, with the specified branch checked out
 
 ```bash
-git remote set-url REMOTE $NEWURL
+git worktree add <path> <branch>
 ```
 
-* Github set remote URL
+* Example creating and removing a linked working tree
 
 ```bash
-git remote set-url origin github.com/myusername/my-repo
+git worktree add my-other-awesome-feature ../my-other-awesome-feature
+
+git worktree remove ../my-other-awesome-feature
 ```
 
-### Stash Individual Files
+> **todo:validate:** Argument order mismatch: the syntax is `git worktree add <path> <branch>`, but the example swaps `<path>` and `<branch>` (`git worktree add my-other-awesome-feature ../my-other-awesome-feature`). Expected order: `git worktree add ../my-other-awesome-feature my-other-awesome-feature`.
 
-* set var for file to stash
+* Remove a linked worktree when you no longer need the branch
+
+```bash
+git worktree remove [-f] PATH_TO_MODIFY
+```
+
+---
+
+## 4. Stashing, Resetting & Restoring Files
+
+### Stashing Changes
+
+* Set a variable for an individual file to stash
 
 ```bash
 file_stash="src/index.js"
 ```
 
-* add to stash
+* Push the selected file to the stash
 
 ```bash
 git stash push -- $file_stash
 ```
 
-* Show Content of Most Recent Stash
+* Show the content of the most recent (or a specific) stash
 
 ```bash
 git stash show -p [stash@{<n>}]
@@ -119,26 +267,49 @@ git stash show -p [stash@{<n>}]
 
 **Flags Explanation:**
 
-* `-p` to see the actual content of the stash. Omitting it will show only the file names.
-* `stash@{<n>}` allows us to specify a certain stash, denoted by `n` ( 0 being the most recent one )
+* `-p` shows the actual diff content of the stash. Omitting it shows only the file names.
+* `stash@{<n>}` specifies a certain stash denoted by `n` (`0` being the most recent one).
 
 ```bash
 git stash show -p stash@{1}
 ```
 
-* List git stashes
+* List all Git stashes
 
 ```bash
 git stash list
 ```
 
-* Reset the current HEAD or changes of your local branch to a specific state
+### Unstaging, Resetting & Restoring Files
+
+* Reset the current `HEAD` or unstage changes for a file path
 
 ```bash
 git reset [FILE_PATH]
 ```
 
-* Check Out File From Another Branch
+* Unstage a file
+
+```bash
+git reset HEAD $PATH_OF_REPO
+```
+
+> **todo:validate:** The variable is named `$PATH_OF_REPO`, whereas `git reset HEAD <file>` expects a file path inside the repository (e.g., `$FILE_PATH`).
+
+* Delete the last commit while keeping the changes in the working tree
+
+```bash
+git reset HEAD^
+```
+
+* Reset everything locally to match the remote branch (`origin/main`)
+
+```bash
+git fetch origin
+git reset --hard origin/main
+```
+
+* Check out a file from another branch
 
 ```bash
 BRANCH="main"
@@ -147,47 +318,64 @@ PATH_TO_CHECKOUT="src/functions.py"
 git checkout $BRANCH -- $PATH_TO_CHECKOUT
 ```
 
-### Work with 2 branches
-
-* Creates a linked working tree (i.e., another directory on the file system associated with the repo) called `my-other-awesome-feature`, one level above your current working directory, with the specified branch checked out.
+* Reset a single file (or paths) to a specific commit
 
 ```bash
-git worktree add <path> <branch>
+git checkout [<$COMMIT_ID>] -- <path(s)>
 ```
+
+* Reset a single file to match `HEAD`
 
 ```bash
-git worktree add my-other-awesome-feature ../my-other-awesome-feature
-
-git worktree remove ../my-other-awesome-feature
+FILE_TO_RESET="README.md"
+git checkout -- $FILE_TO_RESET
 ```
 
-* when you no longer need the branch:
+### Removing Ignored Files from a Remote Repository
+
+If `.gitignore` is updated, previously tracked files will persist in your remote repository. To remedy this:
+
+* Remove files and clean up
 
 ```bash
-git worktree remove [-f] PATH_TO_MODIFY
+git rm
 ```
 
-* Show Commit Contents
+> **todo:validate:** Running bare `git rm` without `<path(s)>` fails with `fatal: No pathspec was given.`; specify the target file(s) or use `git rm --cached` below.
 
-Shows changes introduced by a commit
+* Remove ignored files from the Git index (cache) without deleting local copies
+
+```bash
+git rm [-r] [-n] --cached <path(s)>
+```
+
+---
+
+## 5. History Inspection, Diffing & Debugging
+
+### Inspecting Commits & Diffs
+
+* Show commit contents (changes introduced by a specific commit)
 
 ```bash
 git show $COMMIT_ID
 ```
 
-* see the changes between two specific commits run
+* View the changes between two specific commits
 
 ```bash
 git diff $COMMIT_A $COMMIT_B
 ```
 
-* Show changes-diff with remote HEAD
+* Show changes-diff with remote `HEAD`
 
 ```bash
 git diff HEAD~ HEAD
 ```
 
-* Compare Files Between Branches/Commits
+> **todo:validate:** `git diff HEAD~ HEAD` compares the local parent commit (`HEAD~1`) with local `HEAD`, not the remote `HEAD`. To diff against remote tracking state, validate using `git diff origin/HEAD HEAD` or `git diff @{u} HEAD`.
+
+* Compare a specific file between branches or commits
 
 ```bash
 COMMIT_A="0659bdc"
@@ -197,20 +385,72 @@ FILE_PATH_COMPARE="src/automate.py"
 git diff $COMMIT_A $COMMIT_B -- $FILE_PATH_COMPARE
 ```
 
-* Reset a Single File to a specific Commit
+* Generate a diff using the histogram algorithm
 
 ```bash
-git checkout [<$COMMIT_ID>] -- <path(s)>
+git diff --histogram
 ```
 
-* Reset a single file
+### Viewing Commit Logs
+
+* Print each commit as a single subject line
 
 ```bash
-FILE_TO_RESET="README.md"
-git checkout -- $FILE_TO_RESET
+git log --oneline
 ```
 
-* Change Last Commit Message
+* Display a formatted, colorized commit graph
+
+```bash
+git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+```
+
+* Group commits by author and show commit subject lines
+
+```bash
+git shortlog
+```
+
+* Get info about commits for a given user before a specific date
+
+```bash
+git_user="git_user"
+git_date="Sat Aug 30 2024"
+
+git log --oneline -5 --author $git_user --before $git_date
+```
+
+> **todo:validate:** `$git_date` contains spaces (`Sat Aug 30 2024`) and is unquoted in the command, causing shell word splitting (`--before Sat` followed by unexpected pathspecs). Quote both variables (`--author "$git_user" --before "$git_date"`).
+
+### Binary Search Debugging (`git bisect`)
+
+Find the last working commit using binary search across commit history:
+
+* Begin the bisect process
+
+```bash
+git bisect start
+```
+
+* Mark a commit that you know is working correctly
+
+```bash
+git bisect good
+```
+
+* Mark a commit that you know is NOT working correctly
+
+```bash
+git bisect bad
+```
+
+---
+
+## 6. Rewriting History, Rebasing & Conflict Resolution
+
+### Amending the Last Commit
+
+* Change the last commit message and force-push
 
 ```bash
 git commit --amend [-m 'MESSAGE']
@@ -218,21 +458,19 @@ git commit --amend [-m 'MESSAGE']
 git push -f
 ```
 
-* If the old commit had already been pushed
+* Force-push more safely if the old commit was already pushed
 
 ```bash
 git push --force-with-lease REMOTE BRANCH
 ```
 
-**Note:**
-* be careful when making any changes to already pushed commits
+> **Note:** Be careful when making any changes to commits that have already been pushed.
 
----
-### Git Rebase
+### Interactive Rebase — Change a Specific Commit Message / Author
 
-#### Change a Specific Commit Message
+Scenario: one commit has the wrong email address and the commit history must be updated.
 
-one commit with the wrong email address. The commit history must be updated
+> **todo:validate:** The original subheading says "Change a Specific Commit Message", but the workflow below amends the commit **author/email** using `--author=... --no-edit` (keeping the message unchanged). Confirm whether to rename the heading to focus on author/email or split into two separate recipes.
 
 * List commits with author emails to find target commits
 
@@ -240,26 +478,28 @@ one commit with the wrong email address. The commit history must be updated
 git log --all --pretty=format:"%h %an <%ae> %s" | grep "authorName@outlookcom
 ```
 
-* could use full scan
+> **todo:validate:** Missing closing double quote (`"`) and missing dot in `outlook.com` in `grep "authorName@outlookcom`.
+
+* Perform a full commit log scan if needed
 
 ```bash
 git log --pretty=full
 ```
 
-* Start an interactive rebase that stops just before that commit
+* Start an interactive rebase that stops just before the target commit
 
 ```bash
 TARGET_COMMIT="abc1234"
 git rebase -i "$TARGET_COMMIT"^
 ```
 
-* from the text editor, choose a git rebase operation
-
-Change `pick` to `edit` for that commit, save, and close.
+* In the text editor, choose a Git rebase operation (change `pick` to `edit` for that commit, save, and close)
 
 ```bash
 pick "$TARGET_COMMIT" commit message with changes here
 ```
+
+> **todo:validate:** Inside the interactive rebase editor, Git displays the literal short SHA hash (e.g., `pick abc1234 ...`) rather than a shell variable `"$TARGET_COMMIT"`.
 
 * Amend the author on that commit
 
@@ -267,9 +507,7 @@ pick "$TARGET_COMMIT" commit message with changes here
 git commit --amend --author="Author Name <authorName@outlook.com>" --no-edit
 ```
 
-* Continue the rebase
-
-Git will replay multiple queued commits after this automatically.
+* Continue the rebase (Git replays subsequent queued commits automatically)
 
 ```bash
 git rebase --continue
@@ -287,110 +525,46 @@ git push --force-with-lease origin $TARGET_BRANCH
 ```bash
 git log -1 --pretty=full
 ```
----
 
-* Doing a Rebase for the previous 3 commits
+> **todo:validate:** `git log -1` only shows the latest commit (`HEAD`); if newer commits were replayed on top of the edited commit, verify the rewritten commit by its new hash or inspect `git log -n <count> --pretty=full`.
+
+### Rebasing Multiple Recent or Older Commits
+
+* Run an interactive rebase for the previous 3 commits
 
 ```bash
 git rebase -i HEAD~3
 ```
 
-### Many commits across the whole repo need re-writing
+* Change/amend a commit message made long ago (`n` is the number of commits to go back)
 
-For broad changes, consider a history rewrite tool:
-`git filter-repo` (recommended, separate install): powerful and fast for bulk author rewrites.
+```bash
+git rebase -i HEAD~n
 
-* using `git filter-repo`
+# Use
+git cherry-pick
+
+## then edit the cherry-picked commit
+edit
+
+git push --force
+```
+
+> **todo:validate:** This snippet mixes non-runnable interactive rebase instructions (`edit` is a rebase-todo action, not a shell command) with `git cherry-pick` (missing a commit hash). For changing an older commit message, validate using `reword` inside `git rebase -i HEAD~n` followed by `git push --force-with-lease`.
+
+### Rewriting Many Commits Across the Whole Repository
+
+For broad changes, consider a dedicated history rewrite tool: `git filter-repo` (recommended, separate install) is powerful and fast for bulk author rewrites.
+
+* Rewrite author metadata across the repository using `git filter-repo` and a `.mailmap` file
 
 ```bash
 git filter-repo --mailmap .mailmap
 ```
 
-* Delete Last Commit but Keep the Changes
+### Conflict Resolution — Give Priority to `dev` Over `main`
 
-```bash
-git reset HEAD^
-```
-
-* Unstage a File
-
-```bash
-git reset HEAD $PATH_OF_REPO
-```
-
-### Remove Ignored Files Remote repo
-
-if `.gitignore` is updated, previously created files will persist in your remote repository. To remedy this
-
-* remove files and clean up
-
-```bash
-git rm
-```
-
-* clean up git cache
-
-```bash
-git rm [-r] [-n] --cached <path(s)>
-```
-
-* reset everything to match the remote branch
-
-```bash
-git fetch origin
-git reset --hard origin/main
-```
-
-* Find local GIT repos
-
-```bash
-sudo find -name HEAD -execdir test -e refs -a -e objects -a -e config \; -printf %h\\n
-```
-
-* Get help with any git command
-
-```bash
-git $COMMAND --help
-
-git init --help
-```
-
-* Clone a repo with given private ssh key
-
-```bash
-EXTRA_PRIVATE_KEY_PATH="/home/user/.ssh/id_rsa_example"
-GIT_REPO_URL="git@github.com:Organization/org-repo-name.git"
-
-git clone -c core.sshCommand="/usr/bin/ssh -i $EXTRA_PRIVATE_KEY_PATH" $GIT_REPO_URL
-```
-
-### Clone a Git Repo with fine grained token
-
-* set variables
-
-```bash
-YOUR_GITHUB_USERNAME="username"
-YOUR_TOKEN="github_pat_key"
-REPO_URI="github-org/github-repo-name.git"
-```
-
-* clone the repo
-
-```bash
-git clone "https://$YOUR_GITHUB_USERNAME:$YOUR_PAT@github.com/$REPO_URI" .
-```
-
-* List the fetched branches for a repository
-
-```bash
-git branch
-```
-
-## Git Conflict resolution
-
-### Give priority to dev over main
-
-You have merge conflicts and want dev to win
+Scenario: you have merge conflicts and want `dev` to win.
 
 * Ensure your local repository is up to date
 
@@ -398,14 +572,14 @@ You have merge conflicts and want dev to win
 git fetch origin
 ```
 
-* Switch to your dev branch
+* Switch to your `dev` branch and pull the latest changes
 
 ```bash
 git checkout dev
 git pull origin dev
 ```
 
-* Merge main into dev, but force Git to keep dev's changes during conflicts
+* Merge `main` into `dev`, forcing Git to keep `dev`'s changes during conflicts
 
 ```bash
 git merge origin/main -X ours
@@ -419,26 +593,44 @@ git push origin dev
 
 ---
 
-## Git Security
-refers to encryption and commit signing
+## 7. Pull Request Workflow
 
-### Git commit sign
-* prefer sign commits with PGP encryption
-* SSH much easier but less secured
+Pull requests are essential for collaborating on code changes and getting feedback from others. Pull requests facilitate collaboration, code quality, and transparency. They allow others to review your work and ensure that changes are well-tested before merging.
 
-* Git TLS Certificates
+1. Create a Branch
+2. Commit Your Changes
+3. Push Your Changes
+4. Open a Pull Request
+5. Discuss and Review
+6. Rebase and Tests — if necessary, rebase your branch to keep it up-to-date with the base branch, and run tests to ensure your changes do not break anything.
+7. Merge Your Branch
 
-Git uses a file named `ca-bundle.crt` to list all the trusted certificates. We can find that file by typing the following in a terminal window:
+---
+
+## 8. Git Security (TLS, GPG & SSH Signing)
+
+Refers to transport encryption (TLS) and cryptographic commit signing.
+
+* Prefer signing commits with PGP/GPG encryption.
+* SSH signing is much easier to set up, though less feature-rich/secure than a full PGP web-of-trust workflow.
+
+### TLS Certificates
+
+Git uses a file named `ca-bundle.crt` to list trusted certificates.
+
+* Locate Git configuration files (including certificate paths)
 
 ```bash
 git config --list --show-origin
 ```
 
-* Get TLS info
+* Check the configured global TLS CA bundle path
 
 ```bash
 git config --global http.sslCAInfo
 ```
+
+### Commit Signing with GPG
 
 * Instruct Git to use GPG2 instead of GPG2 as the signing program
 
@@ -446,27 +638,35 @@ git config --global http.sslCAInfo
 git config --global gpg.program gpg2
 ```
 
-* Test GPG2 encrytion
+> **todo:validate:** Original description says "use GPG2 instead of GPG2" (likely meant GPG1 / default `gpg`). Also confirm whether `gpg` or `gpg2` is the installed binary on your OS (many modern distros ship GPG 2.x simply as `gpg`).
 
-signing text with `gpg` or `gpg2`
+* Test GPG2 encryption/signing (`gpg` or `gpg2`)
 
 ```bash
 echo "test" | gpg2 --clearsign
 ```
 
-* Set variable for GPG and terminal usage
+* Set `GPG_TTY` for terminal pinentry usage
 
 ```bash
 export GPG_TTY=$(tty)
 ```
 
-* Sign the Commit GPG
+* Sign the commit with GPG
 
 ```bash
 git commit -S -m "SSH signed commit"
 ```
 
-### Sign commits with SSH Key
+> **todo:validate:** The bullet describes GPG signing while the commit message says `"SSH signed commit"`. Note that `git commit -S` signs using whichever format (`openpgp` or `ssh`) is configured in `gpg.format`.
+
+* Show GPG/SSH signatures used in repository commits
+
+```bash
+git log --show-signature
+```
+
+### Commit Signing & Pushing with SSH Keys
 
 * Configure Git to use SSH for commit signing
 
@@ -474,15 +674,19 @@ git commit -S -m "SSH signed commit"
 git config --global gpg.format ssh
 ```
 
-* Refer to Public SSH Key
-
-use default values
+* Point Git to your public SSH signing key (using default path)
 
 ```bash
 git config --global user.signingkey ~/.ssh/id_rsa.pub
 ```
 
-* Use an alias to add, commit and push
+* Push using an alternative SSH key
+
+```bash
+git -c core.sshCommand="/usr/bin/ssh -i /home/user/.ssh/id_alternative" push
+```
+
+* Use a shell alias to add, sign-commit, and push with an extra SSH key
 
 ```bash
 alias gacp_extrakey="git add . && git -c core.sshCommand='/usr/bin/ssh -i \$HOME/.ssh/extrakey' commit -S && git -c core.sshCommand='/usr/bin/ssh -i \$HOME/.ssh/extrakey' push"
@@ -490,21 +694,11 @@ alias gacp_extrakey="git add . && git -c core.sshCommand='/usr/bin/ssh -i \$HOME
 gacp_extrakey
 ```
 
-* Show GPG signatures used in a repo
-
-```bash
-git log --show-signature
-```
-
-* push with alternative SSH key
-
-```bash
-git -c core.sshCommand="/usr/bin/ssh -i /home/user/.ssh/id_alternative" push
-```
+> **todo:validate:** Two issues to verify in a live shell session: (1) `core.sshCommand` only applies to SSH transport (`push`/`fetch`), not commit signing (`commit -S` uses `user.signingkey`); (2) single quotes around `\$HOME` inside double quotes pass a literal `$HOME` inside single quotes, which `ssh -i` does not expand.
 
 ---
 
-## Git Credential Manager (GCM)
+## 9. Git Credential Manager (GCM)
 
 [Git Credential Manager (GCM)](https://github.com/git-ecosystem/git-credential-manager) is a secure, cross-platform Git credential helper for Windows, macOS, and Linux. After installation, Git uses GCM automatically for authentication dialogs and OS-native secret storage, and you can invoke it directly via `git credential-manager [<command> [<args>]]`.
 
@@ -588,145 +782,11 @@ git remote set-url origin https://<work-username>@github.com/<org>/<repo>.git
 
 ---
 
-## Git Analysis/Reporting
+## 10. Git Hosting Providers & CLIs
 
-* List all remote branches
+### Bitbucket
 
-```bash
-git branch --remotes
-```
-
-* List remote active branches
-
-```bash
-git ls-remote --heads origin
-```
-
-* Get info about commits for a given user
-
-```bash
-git_user="git_user"
-git_date="Sat Aug 30 2024"
-
-git log --oneline -5 --author $git_user --before $git_date
-```
-
-* Create a local branch for testing
-
-```bash
-git checkout -b feature/ID01-functionality
-```
-
-* Get a histogram for a gitdiff
-
-```bash
-git diff --histogram
-```
-
-* Print out subject line
-
-```bash
-git log --oneline
-```
-
-* Better log displaying
-
-```bash
-git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
-```
-
-* Groups commits by user, shows the subject line for simplicity
-
-```bash
-git shortlog
-```
-
-* Switch to previous branch
-
-```bash
-git checkout -
-```
-
-* Add small patches to a commit
-
-```bash
-git add -p
-```
-
-### Find the last working commit by basically using binary search
-
-* begin the process
-
-```bash
-git bisect start
-```
-
-* Select a commit that you know is working correctly
-
-```bash
-git bisect good
-```
-
-* select a commit that you know is NOT working correctly
-
-```bash
-git bisect bad
-```
-
-* Change/Ammend commit message made long ago
-
-**n** is the number of commits to go back
-
-```bash
-git rebase -i HEAD~n
-
-# Use
-git cherry-pick
-
-## then edit the cherry-picked commit
-edit
-
-git push --force
-```
-
-* Check size of repo
-
-```bash
-git count-objects -vH
-```
-
-* Get detailed info about a remote server
-
-```bash
-git remote --verbose
-```
-
-* get extra info about remote
-
-```bash
-git remote show origin
-```
-
-## PR Pull Request Version Control
-
-Pull requests are essential for collaborating on code changes and getting feedback from others
-pull requests facilitate collaboration, code quality, and transparency. They allow others to review your work and ensure that changes are well-tested before merging.
-
-1. Create a Branch
-1. Commit Your Changes
-1. Push Your Changes
-1. Open a Pull Request
-1. Discuss and Review
-1. Rebase and Tests
-If necessary, rebase your branch to keep it up-to-date with the base branch.
-Run tests to ensure your changes don’t break anything.
-1. Merge Your Branch
-
----
-
-## Git implementations Bitbucket
-
-* Report Project User name, User key, Repo name and Repo Slug: run a SQL query in the PostgreSQL DB
+* Report Project/User Name, Project/User Key, Repository Name, and Repository Slug via a SQL query on the Bitbucket PostgreSQL database
 
 ```sql
 SELECT 
@@ -739,20 +799,20 @@ INNER JOIN project prj ON rep.project_id = prj.id
 ORDER BY prj.name, rep.name
 ```
 
-* Update the remote URL using current and new remote URL
+* Update the remote URL to a Bitbucket SSH URL
 
 ```bash
 git remote set-url origin git@bitbucket.org:tutorials/tutorials.git
 ```
 
-## Git implementations GitHub — GitHub CLI (`gh`)
+### GitHub — GitHub CLI (`gh`)
 
 `gh` is the official GitHub command-line tool ([cli.github.com](https://cli.github.com/)) that integrates repositories, issues, pull requests, GitHub Projects (`/projects`), GitHub Actions workflows, and releases directly into the terminal alongside `git`.
 
 * **Standalone Deep-Dive Guide:** [GitHub CLI (`gh`) Full Guide & `/projects` Use Cases](./github-cli.md)
 * **Official Documentation:** [GitHub CLI Manual](https://cli.github.com/manual/)
 
-### 1. Authentication, Multi-Account & Token Scopes (`gh auth`)
+#### 1. Authentication, Multi-Account & Token Scopes (`gh auth`)
 
 * Interactive login and automatic Git credential setup
 
@@ -787,7 +847,7 @@ gh auth switch --user <github-username>
 gh auth refresh -s project,read:project
 ```
 
-### 2. Repository, Rulesets & Issue Management (`gh repo`, `gh issue`)
+#### 2. Repository, Rulesets & Issue Management (`gh repo`, `gh issue`)
 
 * Clone a repository or create a new repository from an organization template
 
@@ -816,7 +876,7 @@ ISSUE_NUM="${ISSUE_URL##*/}"
 gh issue develop "$ISSUE_NUM" --checkout --name "fix/${ISSUE_NUM}-token-refresh-timeout"
 ```
 
-### 3. Pull Request Lifecycle & CI Checks (`gh pr`, `gh run`)
+#### 3. Pull Request Lifecycle & CI Checks (`gh pr`, `gh run`)
 
 * Open an early Draft Pull Request to trigger CI checks before requesting human review
 
@@ -853,7 +913,7 @@ gh pr ready
 gh pr merge --squash --delete-branch --auto
 ```
 
-### 4. GitHub Projects (`/projects`) Module Use Cases (`gh project`)
+#### 4. GitHub Projects (`/projects`) Module Use Cases (`gh project`)
 
 GitHub Projects (`https://github.com/orgs/<org>/projects` or `https://github.com/users/<user>/projects`) provides cross-repository planning and tracking.
 
@@ -945,7 +1005,7 @@ gh project item-list "$PROJECT_NUM" --owner "$ORG" --query "status:Done" --forma
 done
 ```
 
-### 5. Language-Neutral SDLC Patterns for Stable Flow
+#### 5. Language-Neutral SDLC Patterns for Stable Flow
 
 1. **Issue-First Traceability (`gh issue develop`):** Every branch originates from a triaged issue registered on the `/projects` board.
 2. **Small Batch Sizes & Early Draft PRs (`gh pr create --draft`):** Push the first atomic commit early and open a Draft PR so stack-neutral CI checks run continuously.
@@ -954,48 +1014,51 @@ done
 5. **Trunk Stability via Rebase & Auto-Merge (`gh pr update-branch --rebase` + `gh pr merge --auto`):** Keep `main` perpetually releasable and let quality gates merge PRs automatically.
 6. **Deterministic Semantic Releases (`gh release create vX.Y.Z --generate-notes --verify-tag`):** Cut immutable releases and archive completed project items.
 
-## Git implementations GitLab
+### GitLab
 
-## Git implementations Azure ADO Repos
+> **todo:validate:** Section is currently empty; populate with GitLab Git workflows, `glab` CLI commands, and token/SSH setup.
+
+### Azure DevOps Repos (ADO)
 
 * **Azure DevOps Overview & CLI (`az repos`):** [Azure DevOps (ADO)](../../cloud-computing/azure/ado/readme.md)
 * **Azure Repos Credential Management (`git credential-manager azure-repos`):** [Git Credential Manager — Azure Repos](./git-credential-manager.md#5-azure-repos-host-provider-azure-repos)
 
 ---
 
-## Git flow by example
+## 11. Git Flow by Example
 
 <details>
-<summary> git flow example </summary>
+<summary>Git flow example</summary>
 
 Quick Start: Learning `git` basics by example. Flow challenge/Demo by hackerRanx.
 
-See git in action with the [Git flow by example](#git-flow-by-example)
+See Git in action with the [Git flow by example](#11-git-flow-by-example).
 
-Goal is to create a git repo in linux instance: Add changes to a source-code file, commit changes, create a develop branch with new changes and finally merge from **develop branch** to **main**
+Goal is to create a Git repo in a Linux instance: add changes to a source-code file, commit changes, create a `develop` branch with new changes, and finally merge from **develop branch** to **main**.
 
 ```bash
 develop --> main
 ```
 
-- Initialize and operate a git repo at `/var/save/repo`
+* Initialize and operate a Git repo at `/var/save/repo`
 
 ```bash
 mkdir --parents --verbose /var/save/repo | cd /var/save/repo
 
 git init
 Initialized empty Git repository in /var/save/repo/.git/
-
 ```
 
-* set local git config settings
+> **todo:validate:** Uses pipe (`|`) instead of `&&` between `mkdir` and `cd`. Piping executes `cd` inside a subshell, so the active shell stays in the original directory and `git init` would initialize the wrong directory. Use `mkdir --parents --verbose /var/save/repo && cd /var/save/repo`.
+
+* Set local Git config settings
 
 ```bash
 git config user.email "me@hackerrank.com"
 git config user.name "hackerrank"
 ```
 
-* Create a develop branch (clones main references)
+* Create a `develop` branch (clones `main` references)
 
 ```bash
 git checkout -b develop
@@ -1009,13 +1072,15 @@ git branch
   test
 ```
 
-* check git working tree status
+> **todo:validate:** Sample output shows `* main` and `test` even though the preceding step ran `git checkout -b develop`; re-verify output in a live session.
+
+* Check Git working tree status
 
 ```bash
 git status
 ```
 
-* Check the log to see info about all commits `git log`
+* Check the log to see info about all commits (`git log`)
 
 ```bash
 commit 4c569ff830048206717d62544efbd288f85005e3 (HEAD -> main, test)
@@ -1046,7 +1111,7 @@ cf10ff6
 [74][22:07:50] ubuntu@taskserver:[/var/save/repo]
 ```
 
-* merge develop --> main
+* Merge `develop` --> `main`
 
 ```bash
 git merge develop
@@ -1056,16 +1121,18 @@ Fast-forward
  1 
  file changed, 3 insertions(+)
 ```
+
 </details>
 <!-- end of expand -->
 
 ---
 
 ## References
+
 1. [git commands to live by @Omar Shakari](https://medium.com/better-programming/git-commands-to-live-by-349ab1fe3139)
 2. [stackdiary how-to-sign-your-git-commits-with-ssh-keys](https://stackdiary.com/tutorials/how-to-sign-your-git-commits-with-ssh-keys)
 3. [Atlassian support docs change-the-remote-url-to-your-repository](https://support.atlassian.com/bitbucket-cloud/docs/change-the-remote-url-to-your-repository)
 4. [Atlassian Docs | Bitbucket Sign tags commits with SSH keys | Bitbucket Data Center Server 8.15](https://confluence.atlassian.com/bitbucketserver/sign-commits-and-tags-with-ssh-keys-1305971205.html)
 5. [Atlassian Docs | Bitbucket obtain list of all projects and repos from DB](https://confluence.atlassian.com/bitbucketserverkb/how-to-obtain-a-list-of-all-projects-and-repositories-from-bitbucket-database-975027747.html)
-6. [Coderwall | A better git log](coderwall.com/p/euwpig/a-better-git-log)
+6. [Coderwall | A better git log](coderwall.com/p/euwpig/a-better-git-log) — `todo:validate` (missing `https://` protocol prefix; GitHub resolves this as a broken relative path)
 7. [Git Credential Manager — Command-Line Usage](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/usage.md)
