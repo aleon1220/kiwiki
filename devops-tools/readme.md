@@ -30,7 +30,7 @@ At work they have provided a windows 11 laptop, my personal Linux ubuntu 2020 la
 1. vscode
 1. eclipse for java
 1. 1password (subscription required)
-1. git [CLI](https://git-scm.com/downloads)
+1. [Git](./git/readme.md) ([CLI](https://git-scm.com/downloads), [Git Credential Manager](./git/git-credential-manager.md), [GitHub CLI (`gh`)](./git/github-cli.md), [GitLab CLI (`glab`)](./git/gitlab-cli.md), [Bitbucket](./git/bitbucket.md), [Signing & Hooks](./git/git-signing-and-hooks.md), [Workflows & History](./git/git-workflows-and-history.md))
 1. Docker desktop or replacement TODO if you need to pay
 1. calibre 64bit - E-book management with a local copy of the library from dropbox (use a windows parent father laptop. the personal one)
 1. RescueTime

@@ -75,8 +75,12 @@ Professional development, communication, leadership, and personal growth.
   * [Gradle](./devops-tools/build-tools/gradle/readme.md)
   * [Maven](./devops-tools/build-tools/maven/readme.md)
 * [Git](./devops-tools/git/readme.md)
+  * [Bitbucket (Cloud, Data Center & Pipelines)](./devops-tools/git/bitbucket.md)
   * [Git Credential Manager (`git-credential-manager`)](./devops-tools/git/git-credential-manager.md)
+  * [Git Signing, Multi-Identity & Hooks](./devops-tools/git/git-signing-and-hooks.md)
+  * [Git Workflows, Worktrees & History Management](./devops-tools/git/git-workflows-and-history.md)
   * [GitHub CLI (`gh`) & Projects SDLC](./devops-tools/git/github-cli.md)
+  * [GitLab CLI (`glab`) & GitLab Workflows](./devops-tools/git/gitlab-cli.md)
 
 ### 4.4 Development Tools & Productivity
 * [IDEs - VSCode](./devops-tools/vscode/readme.md)
@@ -96,6 +100,7 @@ Professional development, communication, leadership, and personal growth.
 ### 5.2 Code Quality & Security
 * [Regular Expressions](./programming-languages/regex/readme.md)
 * [Security](./security/readme.md)
+  * [GPG & `pass` Key Management](./security/gpg-and-pass.md)
   * [Secrets Management](./security/secrets.md)
 * [Testing](./software-development-life-cycle/testing/readme.md)
 
@@ -108,6 +113,7 @@ Professional development, communication, leadership, and personal growth.
 * [Linux](./operating-systems/linux/readme.md)
   * [ZFS Storage](./operating-systems/linux/storage/zfs.md)
 * [Windows](./operating-systems/windows/readme.md)
+  * [Windows Subsystem for Linux (WSL)](./operating-systems/windows/wsl.md)
 * [iOS](./operating-systems/ios/readme.md)
 
 ## 7. Infrastructure, Monitoring & Data

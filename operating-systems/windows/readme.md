@@ -178,6 +178,9 @@ Test-NetConnection -ComputerName $host_to_test -Port 22 -InformationLevel Detail
 WSL Windows Subsystem Linux. WSL is a virtualization layer that runs Linux distros in windows.
 check [WSL docs](https://learn.microsoft.com/en-us/windows/wsl/) 
 
+* **Standalone Deep-Dive Guide:** [Windows Subsystem for Linux (WSL) — Interop, Configuration, Git & Networking](./wsl.md)
+* **Git Credentials in WSL:** [Git Credential Manager — WSL Integration](../../devops-tools/git/git-credential-manager.md#7-windows-subsystem-for-linux-wsl-integration)
+
 * install WSL
 
 ```powershell
@@ -232,6 +235,14 @@ wsl.exe --import $DistroName $InstallLocation $InstallTarFile
 
 ```powershell
 wsl.exe --install --no-distribution
+```
+
+* Inspect stored Windows credentials or switch GCM to DPAPI files when connecting over SSH ([GCM Windows Stores](../../devops-tools/git/git-credential-manager.md#windows-credential-stores-wincredman-dpapi))
+
+```powershell
+cmdkey /list
+# Fallback store for Windows SSH sessions (where wincredman is unsupported):
+git config --global credential.credentialStore dpapi
 ```
 
 ---
@@ -377,3 +388,8 @@ wt split-pane --vertical wsl
 
 * [PowerShell Active Directory Module (`ActiveDirectory`)](../shells/powershell/active-directory.md)
 * [PowerShell Index & Guides](../shells/powershell/readme.md)
+
+## Related Windows & Git Guides
+
+* [Windows Subsystem for Linux (WSL)](./wsl.md)
+* [Git Credential Manager (`git-credential-manager`)](../../devops-tools/git/git-credential-manager.md)

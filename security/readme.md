@@ -549,6 +549,12 @@ PASSWORD=$(printf "$(openssl pkeyutl -decrypt -inkey ~/.ssh/id_rsa -in $ENCRYPTE
 
 ### sign git commits with SSH keys
 
+* **Related Git & GPG Guides:**
+  * [Git Security (TLS, GPG & SSH Signing)](../devops-tools/git/readme.md#8-git-security-tls-gpg--ssh-signing)
+  * [Git Signing, Multi-Identity & Hooks](../devops-tools/git/git-signing-and-hooks.md)
+  * [GPG & `pass` Key Management](./gpg-and-pass.md)
+  * [Git Credential Manager (`git-credential-manager`)](../devops-tools/git/git-credential-manager.md)
+
 configure a specific SSH key for use with git
 
 1. **Set Up a Specific SSH Key** :
@@ -602,6 +608,13 @@ Identity added: /home/aleonrangel/.ssh/id_rsa_personal (/home/aleonrangel/.ssh/i
 ```shell
 ssh-add -l
 ```
+
+## Related Security Guides
+
+* [GPG & `pass` Key Management](./gpg-and-pass.md)
+* [Secret Management Products](./secrets.md)
+* [Git Signing, Multi-Identity & Hooks](../devops-tools/git/git-signing-and-hooks.md)
+* [Git Credential Manager (`git-credential-manager`)](../devops-tools/git/git-credential-manager.md)
 
 ## References
 

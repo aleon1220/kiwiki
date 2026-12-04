@@ -7,6 +7,7 @@ Azure DevOps provides developer services to support teams in planning work, coll
 
 * **Official Documentation (Latest):** [Azure DevOps Documentation](https://learn.microsoft.com/en-us/azure/devops/get-started/?view=azure-devops)
 * **ADO Pipelines Guide & Snippets:** [ADO Pipelines](./pipelines.md)
+* **Git Authentication (`git credential-manager azure-repos`):** [Git Credential Manager — Azure Repos](../../../devops-tools/git/git-credential-manager.md#5-azure-repos-host-provider-azure-repos)
 
 ---
 
@@ -58,6 +59,14 @@ az devops configure --defaults organization=https://dev.azure.com/<OrgName> proj
 
 ```bash
 az devops configure --list
+```
+
+* Configure Git Credential Manager (GCM) for Azure Repos HTTPS authentication and organization account bindings ([GCM Azure Repos Guide](../../../devops-tools/git/git-credential-manager.md#5-azure-repos-host-provider-azure-repos))
+
+```bash
+git config --global credential.https://dev.azure.com.useHttpPath true
+git credential-manager azure-repos bind "<OrgName>" "alice@example.com"
+git credential-manager azure-repos list --show-remotes
 ```
 
 ### Common CLI Commands

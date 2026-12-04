@@ -7,6 +7,10 @@ System to manage and store source code. Keeps track of changes to files. Text fi
 * **Official Documentation:** [Git Official Manual](https://git-scm.com/docs/user-manual)
 * **Git Credential Manager Guide:** [Git Credential Manager (`git-credential-manager`) Full Guide](./git-credential-manager.md)
 * **GitHub CLI Guide:** [GitHub CLI (`gh`) Full Guide & `/projects` Use Cases](./github-cli.md)
+* **GitLab CLI Guide:** [GitLab CLI (`glab`) & GitLab Workflows](./gitlab-cli.md)
+* **Bitbucket Guide:** [Bitbucket (Cloud, Data Center & Pipelines)](./bitbucket.md)
+* **Signing, Identity & Hooks Guide:** [Git Signing, Multi-Identity & Hooks](./git-signing-and-hooks.md)
+* **Workflows & History Guide:** [Git Workflows, Worktrees & History Management](./git-workflows-and-history.md)
 
 ---
 
@@ -448,6 +452,8 @@ git bisect bad
 
 ## 6. Rewriting History, Rebasing & Conflict Resolution
 
+* **Standalone Deep-Dive Guide:** [Git Workflows, Worktrees & History Management](./git-workflows-and-history.md)
+
 ### Amending the Last Commit
 
 * Change the last commit message and force-push
@@ -611,6 +617,8 @@ Pull requests are essential for collaborating on code changes and getting feedba
 
 Refers to transport encryption (TLS) and cryptographic commit signing.
 
+* **Standalone Deep-Dive Guide:** [Git Signing, Multi-Identity & Hooks](./git-signing-and-hooks.md)
+* **GPG & `pass` Guide:** [GPG & `pass` Key Management](../../security/gpg-and-pass.md)
 * Prefer signing commits with PGP/GPG encryption.
 * SSH signing is much easier to set up, though less feature-rich/secure than a full PGP web-of-trust workflow.
 
@@ -785,6 +793,8 @@ git remote set-url origin https://<work-username>@github.com/<org>/<repo>.git
 ## 10. Git Hosting Providers & CLIs
 
 ### Bitbucket
+
+* **Standalone Deep-Dive Guide:** [Bitbucket (Cloud, Data Center & Pipelines)](./bitbucket.md)
 
 * Report Project/User Name, Project/User Key, Repository Name, and Repository Slug via a SQL query on the Bitbucket PostgreSQL database
 
@@ -1016,7 +1026,28 @@ done
 
 ### GitLab
 
-> **todo:validate:** Section is currently empty; populate with GitLab Git workflows, `glab` CLI commands, and token/SSH setup.
+GitLab integrates Git repositories, Merge Requests, CI/CD pipelines, and releases across GitLab.com and self-managed instances using `git` push options, Git Credential Manager, and the official `glab` CLI.
+
+* **Standalone Deep-Dive Guide:** [GitLab CLI (`glab`) & GitLab Workflows](./gitlab-cli.md)
+* **Official Documentation:** [GitLab CLI (`glab`) Documentation](https://docs.gitlab.com/ee/editor_extensions/gitlab_cli/)
+
+* Authenticate `glab` interactively or configure Git Credential Manager browser auth for GitLab
+
+```bash
+glab auth login
+glab auth status
+
+git config --global credential.gitLabAuthModes browser
+```
+
+* Create a Merge Request directly from `glab` or via Git push options
+
+```bash
+glab mr create --draft --fill --target-branch main
+
+# Or using Git push options without leaving git:
+git push -o merge_request.create -o merge_request.target=main -o merge_request.draft -u origin HEAD
+```
 
 ### Azure DevOps Repos (ADO)
 
