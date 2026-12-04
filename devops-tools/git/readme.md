@@ -504,6 +504,90 @@ git -c core.sshCommand="/usr/bin/ssh -i /home/user/.ssh/id_alternative" push
 
 ---
 
+## Git Credential Manager (GCM)
+
+[Git Credential Manager (GCM)](https://github.com/git-ecosystem/git-credential-manager) is a secure, cross-platform Git credential helper for Windows, macOS, and Linux. After installation, Git uses GCM automatically for authentication dialogs and OS-native secret storage, and you can invoke it directly via `git credential-manager [<command> [<args>]]`.
+
+* **Standalone Deep-Dive Guide:** [Git Credential Manager (`git-credential-manager`) Full Guide](./git-credential-manager.md)
+* **Official Documentation:** [GCM Command-Line Usage (`docs/usage.md`)](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/usage.md)
+
+### Core CLI & Helper Configuration
+
+* Display available GCM commands (`--help`, `-h`, `-?`) or check the installed version (`--version`)
+
+```bash
+git credential-manager --help
+git credential-manager --version
+```
+
+* Configure or unconfigure user-level Git settings (`~/.gitconfig`) to use GCM
+
+```bash
+git credential-manager configure
+git credential-manager unconfigure
+```
+
+* Configure or unconfigure system-level Git settings (`/etc/gitconfig`) with `--system`
+
+```bash
+sudo git credential-manager configure --system
+sudo git credential-manager unconfigure --system
+```
+
+* Run built-in diagnostics across environment, Git, networking, and credential store configuration
+
+```bash
+git credential-manager diagnose
+```
+
+### Git Credential Helper Protocol (`get`, `store`, `erase`)
+
+Git invokes `get`, `store`, and `erase` automatically as a [custom credential helper](https://git-scm.com/docs/gitcredentials#_custom_helpers); you normally do not need to run them manually.
+
+* Manually erase a stale cached credential for a specific host
+
+```bash
+printf "protocol=https\nhost=github.com\n\n" | git credential-manager erase
+```
+
+### Host Provider Commands (`github`, `azure-repos`)
+
+* Manage GitHub.com and GitHub Enterprise Server accounts (`list`, `login`, `logout`)
+
+```bash
+git credential-manager github list
+git credential-manager github login --web
+git credential-manager github login --device --url https://github.corp.example.com
+git credential-manager github logout "<github-username>"
+```
+
+* Manage Azure Repos user account bindings and clear the Azure authority cache (`list`, `bind`, `unbind`, `clear-cache`)
+
+```bash
+git credential-manager azure-repos list --show-remotes
+git credential-manager azure-repos bind "<ado-org>" "alice@contoso.com"
+git credential-manager azure-repos bind --local "<ado-org>" "alice-alt@contoso.com"
+git credential-manager azure-repos unbind "<ado-org>"
+git credential-manager azure-repos clear-cache
+```
+
+### Credential Stores & Multiple Accounts
+
+* Configure the credential store explicitly (required on Linux: `secretservice`, `gpg`, or `cache`; Windows defaults to `wincredman`, macOS defaults to `keychain`)
+
+```bash
+git config --global credential.credentialStore gpg
+```
+
+* Set a default username for a host or pin a specific account per repository in the remote HTTPS URL
+
+```bash
+git config --global credential.https://github.com.username "<default-username>"
+git remote set-url origin https://<work-username>@github.com/<org>/<repo>.git
+```
+
+---
+
 ## Git Analysis/Reporting
 
 * List all remote branches
@@ -875,6 +959,7 @@ done
 ## Git implementations Azure ADO Repos
 
 * **Azure DevOps Overview & CLI (`az repos`):** [Azure DevOps (ADO)](../../cloud-computing/azure/ado/readme.md)
+* **Azure Repos Credential Management (`git credential-manager azure-repos`):** [Git Credential Manager — Azure Repos](./git-credential-manager.md#5-azure-repos-host-provider-azure-repos)
 
 ---
 
@@ -983,3 +1068,4 @@ Fast-forward
 4. [Atlassian Docs | Bitbucket Sign tags commits with SSH keys | Bitbucket Data Center Server 8.15](https://confluence.atlassian.com/bitbucketserver/sign-commits-and-tags-with-ssh-keys-1305971205.html)
 5. [Atlassian Docs | Bitbucket obtain list of all projects and repos from DB](https://confluence.atlassian.com/bitbucketserverkb/how-to-obtain-a-list-of-all-projects-and-repositories-from-bitbucket-database-975027747.html)
 6. [Coderwall | A better git log](coderwall.com/p/euwpig/a-better-git-log)
+7. [Git Credential Manager — Command-Line Usage](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/usage.md)
